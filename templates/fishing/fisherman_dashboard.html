@@ -61,7 +61,7 @@
                         Buyer: {{ note.buyer.username|default:"Customer" }} | Fish: {{ note.fish_item }} | Weight: {{ note.weight_kg }}kg
                     </p>
                     <p class="text-sm text-gray-700">
-                        Total: KES {{ note.total_amount|floatformat:2 }} | Net Earnings: KES {{ note.net_earnings|floatformat:2 }}
+                        This alert records buyer payment, not seller settlement.
                     </p>
                     <p class="text-sm text-gray-700">
                         Receipt: {{ note.receipt_number }} | {{ note.created_at|date:"Y-m-d H:i" }}
@@ -99,16 +99,17 @@
             <div class="bg-white rounded-xl shadow-sm p-6">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-sm text-gray-500">Gross Revenue</p>
-                        <p class="text-3xl font-bold text-green-600">KES {{ gross_revenue|floatformat:2 }}</p>
+                        <p class="text-sm text-gray-500">Buyer-paid items</p>
+                        <p class="text-3xl font-bold text-green-600">{{ paid_item_count }}</p>
                     </div>
                     <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
                         <i class="fas fa-money-bill-wave text-green-600 text-xl"></i>
                     </div>
                 </div>
                 <div class="mt-4 text-sm space-y-1">
-                    <p class="text-gray-500">Platform Fee (2%): KES {{ platform_fee_total|floatformat:2 }}</p>
-                    <p class="text-gray-700 font-semibold">Net Earnings: KES {{ net_earnings|floatformat:2 }}</p>
+                    <p class="text-gray-700">Payout marked successful: {{ payout_success_count }}</p>
+                    <p class="text-gray-700">No successful payout recorded: {{ payout_unconfirmed_count }}</p>
+                    <p class="text-gray-600">All-time linked order items only. Settlement amounts are not verified here.</p>
                 </div>
             </div>
 
@@ -123,14 +124,14 @@
                     </div>
                 </div>
                 <div class="mt-4 flex items-center text-sm">
-                    <span class="text-gray-500">Total weight sold</span>
+                    <span class="text-gray-500">Weight of buyer-paid items</span>
                 </div>
             </div>
 
             <div class="bg-white rounded-xl shadow-sm p-6">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-sm text-gray-500">Pending Orders</p>
+                        <p class="text-sm text-gray-500">Items to Fulfil</p>
                         <p class="text-3xl font-bold text-yellow-600">{{ pending_orders }}</p>
                     </div>
                     <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">

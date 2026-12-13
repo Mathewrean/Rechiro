@@ -986,16 +986,20 @@ def fisherman_dashboard(request):
     from fishing.models import OrderItem
     my_order_items = OrderItem.objects.filter(fisherman=request.user).select_related('order')
     
-    # Calculate stats from confirmed payment transactions
-    confirmed_sales = PaymentTransaction.objects.filter(
+    # One sale per seller-owned line, even when payment attempts were retried.
+    # Exclude legacy order-level transactions, which cannot identify a seller's line.
+    buyer_paid = PaymentTransaction.objects.filter(
+        order_item_id=models.OuterRef('pk'),
+        order_id=models.OuterRef('order_id'),
         fisherman=request.user,
-        status='COMPLETED'
+        status='COMPLETED',
     )
-    gross_revenue = confirmed_sales.aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
-    platform_fee_total = confirmed_sales.aggregate(total=Sum('platform_fee'))['total'] or Decimal('0.00')
-    net_earnings = confirmed_sales.aggregate(total=Sum('net_payout'))['total'] or Decimal('0.00')
-    total_sales_amount = gross_revenue
-    total_items_sold = sum(item.weight_kg for item in my_order_items if item.order.status in ['PAID', 'FULLY_PAID', 'DELIVERY_IN_PROGRESS', 'DELIVERED'])
+    paid_items = my_order_items.filter(models.Exists(buyer_paid))
+    totals = paid_items.aggregate(count=Count('pk'), weight=Sum('weight_kg'))
+    payout_success_count = paid_items.filter(
+        models.Exists(buyer_paid.filter(b2c_status='SUCCESS'))
+    ).count()
+    total_items_sold = totals['weight'] or Decimal('0.00')
     pending_orders = my_order_items.filter(order__status__in=['PAID', 'FULLY_PAID', 'DELIVERY_IN_PROGRESS'], fulfillment_status='PENDING').count()
     
     # Recent orders
@@ -1011,10 +1015,9 @@ def fisherman_dashboard(request):
         'sold_fish': sold_fish,
         'my_order_items': my_order_items,
         'recent_orders': recent_orders,
-        'total_sales_amount': total_sales_amount,
-        'gross_revenue': gross_revenue,
-        'platform_fee_total': platform_fee_total,
-        'net_earnings': net_earnings,
+        'paid_item_count': totals['count'],
+        'payout_success_count': payout_success_count,
+        'payout_unconfirmed_count': totals['count'] - payout_success_count,
         'total_items_sold': total_items_sold,
         'pending_orders': pending_orders,
         'notifications': notifications,
