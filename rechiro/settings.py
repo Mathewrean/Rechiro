@@ -214,7 +214,7 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 if ALLAUTH_INSTALLED:
     SOCIALACCOUNT_ADAPTER = "users.adapters.RechiroSocialAccountAdapter"
-    SOCIALACCOUNT_SIGNUP_FORM_CLASS = "users.adapters.RechiroSocialSignupForm"
+    SOCIALACCOUNT_FORMS = {"signup": "users.adapters.RechiroSocialSignupForm"}
 
 CSRF_FAILURE_VIEW = "users.views.csrf_failure_view"
 

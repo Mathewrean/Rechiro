@@ -1,20 +1,13 @@
-from django.test import TestCase, override_settings, RequestFactory
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.conf import settings
-from django.contrib.sessions.middleware import SessionMiddleware
-from unittest.mock import patch
 
 from .models import User, FishermanProfile, CustomerProfile, BeachChairmanProfile
 
 try:
-    from allauth.socialaccount.models import SocialAccount, SocialLogin, SocialApp
+    from allauth.socialaccount.models import SocialApp
 except ImportError:
-    SocialAccount = SocialLogin = SocialApp = None
-
-try:
-    from users.adapters import RechiroSocialAccountAdapter
-except ImportError:
-    RechiroSocialAccountAdapter = None
+    SocialApp = None
 
 
 class AuthEndpointsTests(TestCase):
@@ -119,23 +112,6 @@ class RoleEndpointsTests(TestCase):
     def test_chairman_queue_accessible(self):
         response = self._login_and_get('chairmanuser', reverse('fishing:chairman_approval_queue'))
         self.assertIn(response.status_code, [200, 301, 302])
-
-    def test_rechiro_adapter_marks_google_new_user_for_role_choice(self):
-        factory = RequestFactory()
-        request = factory.get('/accounts/google/login/')
-        middleware = SessionMiddleware(lambda req: None)
-        middleware.process_request(request)
-        request.session.save()
-        if not (RechiroSocialAccountAdapter and SocialAccount and SocialLogin):
-            self.skipTest('django-allauth is unavailable for adapter tests')
-        adapter = RechiroSocialAccountAdapter()
-        user = User(username='googlenew', email='googlenew@example.com', role='customer')
-        account = SocialAccount(provider='google', uid='googleuid-test', user=user)
-        sociallogin = SocialLogin(account=account, user=user)
-        adapter.save_user(request, sociallogin)
-        refreshed = User.objects.get(username='googlenew')
-        self.assertEqual(refreshed.role, '')
-        self.assertTrue(request.session.get('needs_role_selection'))
 
     def test_admin_dashboard_accessible(self):
         response = self._login_and_get('adminuser', reverse('fishing:admin_dashboard'))

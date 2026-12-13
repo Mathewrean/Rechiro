@@ -53,20 +53,17 @@ class RechiroSocialSignupForm(SignupForm):
         for field_name, field in self.fields.items():
             field.widget.attrs['class'] = 'form-control'
 
-    def save(self, request):
-        user = super().save(request)
-        user.role = self.cleaned_data.get('role', 'customer')
-        user.phone = self.cleaned_data.get('phone', '')
-        user.location = self.cleaned_data.get('location', '')
-        user.save(update_fields=['role', 'phone', 'location'])
-        _ensure_role_profile(user)
-        return user
-
-
 class RechiroSocialAccountAdapter(DefaultSocialAccountAdapter):
     """
     Handle social account authentication with role selection.
     """
+
+    def is_auto_signup_allowed(self, request, sociallogin):
+        # New Google users need the role and phone fields in the signup form.
+        # Allauth handles already linked accounts before this hook.
+        if sociallogin.account.provider == "google":
+            return False
+        return super().is_auto_signup_allowed(request, sociallogin)
 
     def save_user(self, request, sociallogin, form=None):
         is_new_social_account = not sociallogin.is_existing

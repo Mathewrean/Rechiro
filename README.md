@@ -6,6 +6,7 @@ Direct marketplace for Lake Victoria fishermen to sell fresh fish to customers v
 - Weight-based pricing for fish listings
 - M-Pesa STK checkout with callback validation
 - Email and Google OAuth authentication
+  - First-time Google users choose a marketplace role and provide a phone number before an account is created. Already linked users sign in normally.
 - Delivery workflow with tracking
 - Phone verification for fishermen via KES 1 STK push
 
