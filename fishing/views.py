@@ -1,3 +1,4 @@
+from datetime import timedelta
 from io import BytesIO
 from PIL import Image as PILImage
 from django.core.files.base import ContentFile
@@ -994,8 +995,29 @@ def fisherman_dashboard(request):
         fisherman=request.user,
         status='COMPLETED',
     )
-    paid_items = my_order_items.filter(models.Exists(buyer_paid))
-    totals = paid_items.aggregate(count=Count('pk'), weight=Sum('weight_kg'))
+    periods = {'7': 'Last 7 days', '30': 'Last 30 days', '90': 'Last 90 days', 'all': 'All time'}
+    period = request.GET.get('period', 'all')
+    if period not in periods:
+        period = 'all'
+    now = timezone.now()
+    paid_items = my_order_items.filter(
+        models.Exists(buyer_paid), order__created_at__lte=now
+    )
+    if period != 'all':
+        paid_items = paid_items.filter(
+            order__created_at__gte=now - timedelta(days=int(period))
+        )
+    totals = paid_items.aggregate(
+        count=Count('pk'), weight=Sum('weight_kg'), gross=Sum('total_price')
+    )
+    fish_type_labels = dict(Fish.FISH_TYPE_CHOICES)
+    top_fish = list(
+        paid_items.values('fish_type')
+        .annotate(item_count=Count('pk'), weight=Sum('weight_kg'))
+        .order_by('-weight', 'fish_type')[:5]
+    )
+    for row in top_fish:
+        row['label'] = fish_type_labels.get(row['fish_type'], 'Unclassified')
     payout_success_count = paid_items.filter(
         models.Exists(buyer_paid.filter(b2c_status='SUCCESS'))
     ).count()
@@ -1016,6 +1038,10 @@ def fisherman_dashboard(request):
         'my_order_items': my_order_items,
         'recent_orders': recent_orders,
         'paid_item_count': totals['count'],
+        'gross_paid_sales': totals['gross'] or Decimal('0.00'),
+        'top_fish': top_fish,
+        'analytics_period': period,
+        'analytics_periods': periods.items(),
         'payout_success_count': payout_success_count,
         'payout_unconfirmed_count': totals['count'] - payout_success_count,
         'total_items_sold': total_items_sold,
