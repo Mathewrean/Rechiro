@@ -15,7 +15,7 @@ services:
       - key: SITE_URL
         value: "https://rechiro.onrender.com"
       - key: DATABASE_URL
-        value: "postgresql://postgres.lyqfkparljiwqfbgwksv:29541227006m@aws-0-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require"
+        sync: false
       - key: PYTHON_VERSION
         value: "3.11"
       - key: MPESA_CALLBACK_URL
@@ -27,7 +27,7 @@ services:
       - key: EMAIL_HOST_USER
         value: "mathewrean@gmail.com"
       - key: EMAIL_HOST_PASSWORD
-        value: "xuoo beyy bwpz ciga"
+        sync: false
       - key: DEFAULT_FROM_EMAIL
         value: "mathewrean@gmail.com"
       - key: EMAIL_PORT
@@ -41,7 +41,7 @@ services:
       - key: ADMIN_EMAIL
         value: "mathewrean@pst.com"
       - key: ADMIN_PASSWORD
-        value: "29541227006"
+        sync: false
       - key: ADMIN_PHONE
         value: "+254798200675"
       - key: MPESA_BASE_URL
@@ -49,13 +49,13 @@ services:
       - key: MPESA_BUSINESS_SHORT_CODE
         value: "174379"
       - key: MPESA_CONSUMER_KEY
-        value: "FcbgCgnnIxIEY9fFWRl9PFXB15xgPqEUl9AIa3mIbGgPbTOg"
+        sync: false
       - key: MPESA_CONSUMER_SECRET
-        value: "e8M2xIKQo7ppCF3rKJdcR4XxYYw04LJa7HlVm8IDXmo8pPxzPoRp4jQcg2WiJxe8"
+        sync: false
       - key: MPESA_INITIATOR_NAME
         value: "Rechiro"
       - key: MPESA_PASSKEY
-        value: "bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919"
+        sync: false
       - key: MPESA_SECURITY_CREDENTIAL
         value: ""
       - key: GOOGLE_CLIENT_ID
@@ -63,9 +63,9 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         value: ""
       - key: JWT_SECRET_KEY
-        value: "BgmdojFHDFYUMmvKewNGJuTQGikBukS9Pdi0QjG9Yag="
+        sync: false
       - key: AFRICASTALKING_API_KEY
-        value: "atsk_b69316093ea94e2f0b4831c8ec7e5a9af6919fd456b3596dde67989f54795f7e8154ddb2"
+        sync: false
       - key: AFRICASTALKING_USERNAME
         value: "mathewrean"
       - key: CELERY_BROKER_URL
