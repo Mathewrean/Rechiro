@@ -9,6 +9,7 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.urls import path, include
 from django.views.generic import RedirectView
 
+from fishing.media import product_photo
 from fishing.views import mpesa_callback, mpesa_b2c_result, mpesa_b2c_timeout
 
 
@@ -44,6 +45,7 @@ urlpatterns = [
     path('', RedirectView.as_view(url='/fishing/home/', permanent=False), name='home'),
     path('health/', health_check, name='health'),
     path('service-worker.js', service_worker_view),
+    path('media/fish_images/<str:filename>', product_photo, name='product_photo'),
     path('choose-role/', RedirectView.as_view(url='/users/choose-role/', permanent=False), name='choose_role_root'),
     path('users/', include('users.urls')),
     path('api/mpesa/callback/', mpesa_callback, name='api_mpesa_callback'),

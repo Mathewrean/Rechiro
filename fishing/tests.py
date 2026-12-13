@@ -680,3 +680,70 @@ class ChairmanApprovalWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'fisher2')
         self.assertNotContains(response, 'otherfisher')
+
+
+class MarketplaceProductPhotoTests(TestCase):
+    def setUp(self):
+        from tempfile import TemporaryDirectory
+
+        media = TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        test_settings = override_settings(DEBUG=False, MEDIA_ROOT=media.name)
+        test_settings.enable()
+        self.addCleanup(test_settings.disable)
+        self.fisher = User.objects.create_user(username='photo-fisher', role='fisherman')
+
+    def make_fish(self, name, image=None):
+        return Fish.objects.create(
+            fisherman=self.fisher,
+            name=name,
+            fish_type='tilapia',
+            price_per_kg=Decimal('100.00'),
+            available_weight=Decimal('3.00'),
+            catch_date='2026-02-10',
+            image=image,
+        )
+
+    def test_uploaded_photo_is_rendered_and_served_without_debug(self):
+        from io import BytesIO
+
+        from PIL import Image
+        from django.core.files.base import ContentFile
+
+        # Initialize the request middleware before an image exists on disk.
+        self.client.get(reverse('fishing:marketplace'))
+        fish = self.make_fish('Fresh tilapia')
+        buf = BytesIO()
+        Image.new('RGB', (2, 2), color='teal').save(buf, format='PNG')
+        png = buf.getvalue()
+        fish.image.save('fresh-tilapia.png', ContentFile(png))
+
+        for page in ('fishing:marketplace', 'fishing:home'):
+            with self.subTest(page=page):
+                self.assertContains(self.client.get(reverse(page)), f'src="{fish.image.url}" alt="Fresh tilapia"')
+
+        image = self.client.get(fish.image.url)
+        self.assertEqual(image.status_code, 200)
+        self.assertEqual(image['Content-Type'], 'image/png')
+        self.assertEqual(image['X-Content-Type-Options'], 'nosniff')
+        self.assertEqual(b''.join(image.streaming_content), png)
+
+    def test_missing_photo_has_a_text_fallback_on_both_pages(self):
+        fish = self.make_fish('Photo removed', 'fish_images/removed.png')
+        self.make_fish('No photo added')
+        for page in ('fishing:marketplace', 'fishing:home'):
+            with self.subTest(page=page):
+                response = self.client.get(reverse(page))
+                self.assertContains(response, 'No photo available', count=2)
+                self.assertNotContains(response, fish.image.url)
+        self.assertEqual(self.client.get(fish.image.url).status_code, 404)
+
+    def test_photo_route_does_not_serve_unlisted_or_non_image_files(self):
+        from django.core.files.base import ContentFile
+
+        storage = Fish._meta.get_field('image').storage
+        orphan_name = storage.save('fish_images/unlisted.png', ContentFile(b'data'))
+        non_image = self.make_fish('Not a photo', 'fish_images/not-an-image.html')
+        storage.save(non_image.image.name, ContentFile(b'<p>not an image</p>'))
+        self.assertEqual(self.client.get(storage.url(orphan_name)).status_code, 404)
+        self.assertEqual(self.client.get(non_image.image.url).status_code, 404)

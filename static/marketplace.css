@@ -1,0 +1,62 @@
+/* Lake Victoria palette, scoped to the marketplace and its landing page. */
+body.marketplace-page {
+    --market-deep: #123744;
+    --market-teal: #0b5c55;
+    --market-teal-hover: #134d49;
+    --market-water: #deeeea;
+    --market-mist: #f4f8f6;
+    --market-text: #4b6268;
+    --market-border: #d8e5e3;
+    --market-focus: #17675d;
+    background: var(--market-mist);
+    color: #17343a;
+}
+.marketplace-page .brand-shell, .market-hero {
+    background: var(--market-deep);
+    color: #fff;
+}
+.marketplace-page .brand-shell { box-shadow: none; backdrop-filter: none; }
+.market-surface { min-height: 100vh; }
+.market-hero-copy { color: #d5e9eb; }
+.market-hero-accent { color: #b5e5d7; }
+.market-muted { color: var(--market-text); }
+.market-price { color: var(--market-teal); }
+.market-panel { background: #fff; border: 1px solid var(--market-border); }
+.market-panel-muted { background: var(--market-mist); }
+.market-photo {
+    position: relative;
+    background: var(--market-water);
+    aspect-ratio: 16 / 9;
+    min-height: 8rem;
+    overflow: hidden;
+}
+.market-photo img[hidden] { display: none; }
+.market-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.market-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+.market-button { background: var(--market-teal); color: #fff; }
+.market-button:hover { background: var(--market-teal-hover); }
+.market-button-accent, .market-button-quiet { color: var(--market-teal-hover); background: #e7f3ef; }
+.market-button-accent:hover, .market-button-quiet:hover { background: #d7ebe5; }
+.market-hero .market-button-accent { color: var(--market-deep); background: #ccece1; }
+.market-hero .market-button-accent:hover { background: #b5e5d7; }
+.market-button-outline { color: #fff; border: 1px solid #ccece1; background: transparent; }
+.market-button-outline:hover { color: var(--market-deep); background: #ccece1; }
+.marketplace-page .market-button:focus-visible { outline: 3px solid var(--market-focus); outline-offset: 3px; }
+.market-hero .market-button:focus-visible { outline-color: #b5e5d7; }
+.market-badge { background: #d6efe8; color: #16433f; }
+.market-low-stock { background: #f7e2d4; color: #703b21; }
+@media (max-width: 479px) {
+    .market-search { flex-direction: column; }
+}
+@media (min-width: 600px) {
+    .market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+    .market-grid-featured { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

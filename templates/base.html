@@ -162,8 +162,9 @@
             }
         }
     </script>
+    {% block extra_head %}{% endblock %}
 </head>
-<body class="font-inter leading-relaxed text-gray-800 bg-white">
+<body class="font-inter leading-relaxed text-gray-800 bg-white {% block body_class %}{% endblock %}">
     <!-- PWA install banner -->
     <div id="pwa-install-banner" class="fixed inset-x-4 bottom-6 hidden z-50 rounded-2xl border border-gray-200 bg-white px-5 py-4 shadow-2xl shadow-gray-900/10 lg:right-6 lg:left-auto flex items-center gap-4">
         <div>

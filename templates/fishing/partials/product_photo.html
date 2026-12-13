@@ -1,0 +1,8 @@
+{% with has_photo=fish.has_image_file %}
+<div class="absolute inset-0 flex items-center justify-center px-4 text-center text-sm font-medium text-slate-600"{% if has_photo %} aria-hidden="true"{% endif %}>
+    No photo available
+</div>
+{% if has_photo %}
+<img src="{{ fish.image.url }}" alt="{{ fish.name }}" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.hidden=true">
+{% endif %}
+{% endwith %}

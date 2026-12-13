@@ -2,7 +2,6 @@ from django.db import models
 from django.conf import settings
 from django.urls import reverse
 from django.core.exceptions import ValidationError
-from django.core.files.storage import default_storage
 from decimal import Decimal
 import uuid
 
@@ -55,7 +54,7 @@ class Fish(models.Model):
         if not self.image:
             return False
         try:
-            storage = default_storage
+            storage = self.image.storage
             if hasattr(storage, 'exists'):
                 return storage.exists(self.image.name)
         except Exception:
